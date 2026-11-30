@@ -2,7 +2,7 @@
 
 Aplicação web que recebe a foto de um objeto e identifica a qual dos **12 tipos de resíduo** ele pertence, usando uma rede neural convolucional com transfer learning (MobileNetV2), publicada com Streamlit.
 
-**Demo online:** 
+**Demo online:** https://classificador-lixo.streamlit.app/
 
 ## Classes reconhecidas
 
