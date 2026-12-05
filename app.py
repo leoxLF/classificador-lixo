@@ -11,6 +11,171 @@ from tensorflow import keras
 CLASSES = ['battery', 'biological', 'brown-glass', 'cardboard', 'clothes',
            'green-glass', 'metal', 'paper', 'plastic', 'shoes', 'trash', 'white-glass']
 
+# Orientações de descarte e impacto na saúde fundamentadas na legislação brasileira:
+# - Lei nº 12.305/2010 (Política Nacional de Resíduos Sólidos - PNRS, Art. 33 - Logística Reversa)
+# - Resolução CONAMA nº 275/2001 (Código de cores para coleta seletiva)
+# - Resolução CONAMA nº 401/2008 (Pilhas e baterias portáteis)
+# - RDC ANVISA nº 222/2018 (Boas práticas de gerenciamento de resíduos)
+ORIENTACOES_DESCARTE = {
+    "battery": {
+        "titulo": "Pilhas e Baterias (Resíduo Perigoso — Logística Reversa)",
+        "cor_conama": "Laranja (Resíduos perigosos — Res. CONAMA nº 275/2001)",
+        "como_descartar": (
+            "Não descarte no lixo comum nem na coleta seletiva convencional. "
+            "Isole os polos com fita adesiva e entregue em pontos de coleta específicos "
+            "(farmácias, supermercados, lojas de eletrônicos ou fabricantes/importadores)."
+        ),
+        "relacao_saude": (
+            "Contêm metais pesados (chumbo, cádmio, mercúrio) que contaminam o solo e os lençóis "
+            "freáticos, causando danos neurológicos, renais e respiratórios."
+        ),
+        "base_legal": "Lei nº 12.305/2010 (PNRS, Art. 33, II) e Resolução CONAMA nº 401/2008.",
+    },
+    "biological": {
+        "titulo": "Resíduo Orgânico / Biológico",
+        "cor_conama": "Marrom (Resíduos orgânicos — Res. CONAMA nº 275/2001)",
+        "como_descartar": (
+            "Separe dos materiais recicláveis secos. Destine à compostagem doméstica/comunitária "
+            "ou acondicione em sacos bem fechados para a coleta pública regular."
+        ),
+        "relacao_saude": (
+            "A decomposição exposta atrai vetores transmissores de doenças (ratos, baratas, moscas e mosquitos) "
+            "e gera chorume que pode contaminar a água."
+        ),
+        "base_legal": "Lei nº 12.305/2010 (PNRS, Art. 36) e Resolução CONAMA nº 275/2001.",
+    },
+    "brown-glass": {
+        "titulo": "Vidro Âmbar / Marrom (Reciclável)",
+        "cor_conama": "Verde (Vidros — Res. CONAMA nº 275/2001)",
+        "como_descartar": (
+            "Esvazie completamente, lave levemente para remover resíduos e retire tampas metálicas ou plásticas. "
+            "Se estiver quebrado, embrulhe em papelão ou jornal grosso e identifique o pacote antes de destinar à coleta seletiva."
+        ),
+        "relacao_saude": (
+            "Evita acidentes perfurocortantes graves nos trabalhadores da coleta e triagem, "
+            "além de impedir o acúmulo de água parada (foco do mosquito Aedes aegypti)."
+        ),
+        "base_legal": "Lei nº 12.305/2010 (PNRS, Art. 35) e Resolução CONAMA nº 275/2001.",
+    },
+    "cardboard": {
+        "titulo": "Papelão (Reciclável)",
+        "cor_conama": "Azul (Papel e papelão — Res. CONAMA nº 275/2001)",
+        "como_descartar": (
+            "Mantenha seco e limpo (sem gordura ou restos de alimentos), retire fitas adesivas em excesso "
+            "e desmonte/dobre as caixas para reduzir volume antes de enviar à coleta seletiva ou cooperativas."
+        ),
+        "relacao_saude": (
+            "Reduz o volume de resíduos em aterros e lixões, prevenindo a proliferação de pragas urbanas "
+            "e a queima irregular que agrava doenças respiratórias."
+        ),
+        "base_legal": "Lei nº 12.305/2010 (PNRS, Art. 9º e Art. 35) e Resolução CONAMA nº 275/2001.",
+    },
+    "clothes": {
+        "titulo": "Roupas e Têxteis (Reutilização / Economia Circular)",
+        "cor_conama": "Cinza / Pontos de doação (Não reciclável convencional — Res. CONAMA nº 275/2001)",
+        "como_descartar": (
+            "Se estiverem em bom estado, higienize e destine à doação ou brechós. "
+            "Peças rasgadas ou inutilizáveis devem ser levadas a pontos de logística reversa têxtil ou ecopontos."
+        ),
+        "relacao_saude": (
+            "Tecidos úmidos descartados irregularmente acumulam fungos, ácaros e água parada, "
+            "favorecendo alergias respiratórias e criadouros de vetores."
+        ),
+        "base_legal": "Lei nº 12.305/2010 (PNRS, Art. 9º — ordem de prioridade: não geração, redução e reutilização).",
+    },
+    "green-glass": {
+        "titulo": "Vidro Verde (Reciclável)",
+        "cor_conama": "Verde (Vidros — Res. CONAMA nº 275/2001)",
+        "como_descartar": (
+            "Esvazie, enxágue e separe das embalagens orgânicas. Caso esteja quebrado, proteja em caixa de papelão "
+            "ou jornal bem fechado com aviso externo para segurança dos coletores e catadores."
+        ),
+        "relacao_saude": (
+            "Previne cortes e infecções ocupacionais na cadeia de reciclagem e elimina recipientes abertos "
+            "que acumulam água da chuva e disseminam arboviroses (dengue, zika e chikungunya)."
+        ),
+        "base_legal": "Lei nº 12.305/2010 (PNRS, Art. 35) e Resolução CONAMA nº 275/2001.",
+    },
+    "metal": {
+        "titulo": "Metal (Reciclável)",
+        "cor_conama": "Amarelo (Metais — Res. CONAMA nº 275/2001)",
+        "como_descartar": (
+            "Lave latas e embalagens metálicas para retirar restos orgânicos, amasse se possível para economizar espaço "
+            "e encaminhe à coleta seletiva ou cooperativas de catadores."
+        ),
+        "relacao_saude": (
+            "Elimina focos de água parada em latas descartadas a céu aberto e evita ferimentos cortantes "
+            "e contaminação do solo por oxidação de metais."
+        ),
+        "base_legal": "Lei nº 12.305/2010 (PNRS, Art. 33 e Art. 35) e Resolução CONAMA nº 275/2001.",
+    },
+    "paper": {
+        "titulo": "Papel (Reciclável)",
+        "cor_conama": "Azul (Papel e papelão — Res. CONAMA nº 275/2001)",
+        "como_descartar": (
+            "Descarte seco e sem engorduramento (papéis sanitários, guardanapos sujos e papel carbono são rejeitos). "
+            "Não amasse em bolinhas; mantenha as folhas planas e destinadas à coleta seletiva."
+        ),
+        "relacao_saude": (
+            "Evita a mistura com resíduos úmidos ou sanitários, reduzindo o risco biológico na triagem manual "
+            "feita por trabalhadores de cooperativas."
+        ),
+        "base_legal": "Lei nº 12.305/2010 (PNRS, Art. 35) e Resolução CONAMA nº 275/2001.",
+    },
+    "plastic": {
+        "titulo": "Plástico (Reciclável)",
+        "cor_conama": "Vermelho (Plásticos — Res. CONAMA nº 275/2001)",
+        "como_descartar": (
+            "Esvazie completamente, retire restos de líquidos ou alimentos, amasse garrafas para reduzir volume "
+            "e destine à coleta seletiva ou pontos de entrega voluntária (PEVs)."
+        ),
+        "relacao_saude": (
+            "Impede o entupimento de bueiros e alagamentos urbanos (que propagam leptospirose), "
+            "elimina criadouros de mosquitos e reduz a degradação em microplásticos na cadeia alimentar."
+        ),
+        "base_legal": "Lei nº 12.305/2010 (PNRS, Art. 33 e Art. 35) e Resolução CONAMA nº 275/2001.",
+    },
+    "shoes": {
+        "titulo": "Calçados (Reutilização / Rejeito)",
+        "cor_conama": "Cinza / Pontos de doação (Res. CONAMA nº 275/2001)",
+        "como_descartar": (
+            "Pares em condições de uso devem ser higienizados e doados. Calçados danificados, por misturarem "
+            "borracha, cola, couro e sintéticos, devem ser enviados a programas de logística reversa de marcas ou ao lixo comum."
+        ),
+        "relacao_saude": (
+            "Evita o descarte em terrenos baldios e córregos, onde retêm água parada e servem de abrigo "
+            "para animais peçonhentos (escorpiões e aranhas) e mosquitos."
+        ),
+        "base_legal": "Lei nº 12.305/2010 (PNRS, Art. 9º e Art. 36).",
+    },
+    "trash": {
+        "titulo": "Rejeito / Lixo Comum (Não Reciclável)",
+        "cor_conama": "Cinza (Resíduo geral não reciclável ou misturado — Res. CONAMA nº 275/2001)",
+        "como_descartar": (
+            "Acondicione em sacos resistentes e bem vedados para envio ao aterro sanitário via coleta domiciliar. "
+            "Atenção: se houver materiais perfurocortantes ou resíduos de saúde (seringas, medicamentos), entregue em farmácias ou Unidades Básicas de Saúde (postos de saúde)."
+        ),
+        "relacao_saude": (
+            "O acondicionamento fechado impede o espalhamento de patógenos, o mau cheiro e o acesso de animais "
+            "e vetores urbanos, protegendo a saúde pública e dos coletores."
+        ),
+        "base_legal": "Lei nº 12.305/2010 (PNRS, Art. 3º, XV e Art. 36) e RDC ANVISA nº 222/2018 (se resíduo de saúde).",
+    },
+    "white-glass": {
+        "titulo": "Vidro Transparente / Incolor (Reciclável)",
+        "cor_conama": "Verde (Vidros — Res. CONAMA nº 275/2001)",
+        "como_descartar": (
+            "Lave por dentro para remover resíduos, retire tampas e envie à coleta seletiva. "
+            "Se estiver estilhaçado ou quebrado, embale em garrafa PET cortada ou caixa de papelão lacrada com identificação."
+        ),
+        "relacao_saude": (
+            "Protege a integridade física dos garis e catadores contra cortes profundos e evita o acúmulo de água "
+            "limpa parada em garrafas e potes descartados."
+        ),
+        "base_legal": "Lei nº 12.305/2010 (PNRS, Art. 35) e Resolução CONAMA nº 275/2001.",
+    },
+}
+
 DB_PATH = "historico_predicoes.db"
 
 st.set_page_config(page_title="Classificador de Lixo", page_icon="♻️")
@@ -104,6 +269,16 @@ if arquivo is not None:
 
     if conf_top1 < 0.6:
         st.warning("O modelo está pouco confiante nesta imagem. O resultado pode estar errado.")
+
+    # --- Recomendações de descarte e saúde conforme a legislação brasileira ---
+    guia = ORIENTACOES_DESCARTE[classe_top1]
+    st.info(
+        f"**♻️ O que fazer com este resíduo ({guia['titulo']}):**\n\n"
+        f"- **Coleta seletiva:** {guia['cor_conama']}\n"
+        f"- **Como descartar:** {guia['como_descartar']}\n"
+        f"- **Impacto na saúde pública:** {guia['relacao_saude']}\n"
+        f"- **Base legal:** {guia['base_legal']}"
+    )
 
     st.write("Outras possibilidades:")
     for i in top3[1:]:
